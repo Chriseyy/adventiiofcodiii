@@ -13,7 +13,27 @@ members = [
 ]
 
 
+oder members = ["day*"]
+
 
 aus führen datei day...
 cargo run, cargo build oder cargo check
 
+
+
+------------------
+
+oder 2026
+mkdir 2026
+cd 2026
+cargo init --name aoc2026    rust kann mit nit braucsht start darum geht carogo init ned
+
+mkdir src/bin inputs
+rm src/main.rs
+touch src/bin/day01.rs inputs/day01.txt
+
+cargo run --bin day01
+
+Warum src/bin/? Ein normales Rust-Projekt hat nur ein ausführbares Programm (src/main.rs). 
+Der Ordner src/bin/ ist Cargos eingebauter Weg, um mehrere eigenständige Programme (Binaries) im selben Projekt zu haben. 
+Jede .rs-Datei darin bekommt ihre eigene fn main() und lässt sich separat mit cargo run --bin <dateiname> starten.
