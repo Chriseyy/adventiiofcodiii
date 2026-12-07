@@ -87,7 +87,7 @@ print(f"Part 1 SHOVEL: {part1(txt)}")
 # TPFFCN is +364,-120 from PNTTW  -> FFQC und TPFFCN sind derselbe Punkt
 # BH is -17,+197 from TPFFCN
 # BH is -17,+197 from CHDVH       -> TPFFCN = CHDVH
-def part2(txt):
+def part2(txt, search_for = "X"):
     alle_instrucs = [zeile for zeile in txt if zeile.strip()]
 
     pfeile = {}      
@@ -124,6 +124,56 @@ def part2(txt):
                         for m2 in mitte_von[paar]:
                             if m2 != m1:
                                 neue_regeln.add(f"{m2} is {dx1},{dy1} from {m1}")
+                                pfeile.setdefault(m1, []).append((m2, dx1, dy1))
+                                pfeile.setdefault(m2, []).append((m1, -dx1, -dy1))
+
+    while True:
+        komponente = {}
+        for startpunkt in pfeile:
+            if startpunkt in komponente:
+                continue
+            komponente[startpunkt] = (startpunkt, 0, 0)
+            queue = [startpunkt]
+            while queue:
+                aktuell = queue.pop(0)
+                root, cx, cy = komponente[aktuell]
+                for nachbar, dx, dy in pfeile.get(aktuell, []):
+                    if nachbar not in komponente:
+                        komponente[nachbar] = (root, cx + dx, cy + dy)
+                        queue.append(nachbar)
+
+        geaendert = False
+        for m, a, b in betweens:
+            ka = komponente.get(a)
+            kb = komponente.get(b)
+            km = komponente.get(m)
+
+            if ka and kb and ka[0] == kb[0] and (not km or km[0] != ka[0]):
+                dx, dy = kb[1] - ka[1], kb[2] - ka[2]
+                if dx % 2 == 0 and dy % 2 == 0:
+                    hx, hy = dx // 2, dy // 2
+                    neue_regeln.add(f"{m} is {hx},{hy} from {a}")
+                    neue_regeln.add(f"{b} is {hx},{hy} from {m}")
+                    pfeile.setdefault(a, []).append((m, hx, hy))
+                    pfeile.setdefault(m, []).append((a, -hx, -hy))
+                    geaendert = True
+
+            elif ka and km and ka[0] == km[0] and (not kb or kb[0] != km[0]):
+                dx, dy = km[1] - ka[1], km[2] - ka[2]
+                neue_regeln.add(f"{b} is {dx},{dy} from {m}")
+                pfeile.setdefault(m, []).append((b, dx, dy))
+                pfeile.setdefault(b, []).append((m, -dx, -dy))
+                geaendert = True
+
+            elif kb and km and kb[0] == km[0] and (not ka or ka[0] != km[0]):
+                dx, dy = km[1] - kb[1], km[2] - kb[2]
+                neue_regeln.add(f"{a} is {dx},{dy} from {m}")
+                pfeile.setdefault(m, []).append((a, dx, dy))
+                pfeile.setdefault(a, []).append((m, -dx, -dy))
+                geaendert = True
+
+        if not geaendert:
+            break
 
     alle_instrucs.extend(neue_regeln)
 
@@ -166,7 +216,7 @@ def part2(txt):
                     merk_between_ma[(mitte, eins)] = zwei
 
     instruc_coords = {}
-    while "X" not in instruc_coords:
+    while search_for not in instruc_coords:
         anzahl_vorher = len(instruc_coords)
 
         for instruc in alle_instrucs:
@@ -228,9 +278,14 @@ def part2(txt):
             print("Kommt nicht weiter! Gefunden:", len(instruc_coords))
             break
 
-    return instruc_coords["X"]
+    return instruc_coords[search_for]
 
-print(f"Part 2 X: {part2(txt)}")
+print(f"Part 2 X: {part2(txt, "X")}")
+
+
+# with open('2026/inputs/07/dummy_input_2.txt') as f:
+#     txt = f.read().split("\n")
+print(f"Part 2 SHOVEL: {part2(txt, "SHOVEL")}")
 
 #-----------
 
