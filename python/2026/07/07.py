@@ -331,4 +331,55 @@ loesung, _, _, _ = np.linalg.lstsq(A, B, rcond=None)
 
 for ziel in ["SHOVEL", "X"]:
     x, y = np.round(loesung[punkte[ziel]]).astype(int)
-    print(f"{ziel}: {x},{y}")
+    print(f"Numpy: {ziel}: {x},{y}")
+
+
+
+
+# z3 -----------
+
+from z3 import Real, SolverFor, sat
+
+with open("2026/inputs/07/input.txt") as f:
+    zeilen = [z.strip() for z in f if z.strip()]
+
+# QF_LRA = Quantifier-Free Linear Real Arithmetic (schnellster Solver für LGS)
+s = SolverFor("QF_LRA")
+punkte = {}
+
+def get_xy(name):
+    if name not in punkte:
+        punkte[name] = (Real(f"{name}_x"), Real(f"{name}_y"))
+    return punkte[name]
+
+for z in zeilen:
+    if " is at " in z:
+        p, xy = z.split(" is at ")
+        vx, vy = map(int, xy.split(","))
+        px, py = get_xy(p)
+        s.add(px == vx, py == vy)
+
+    elif " from " in z:
+        links, start = z.split(" from ")
+        ziel, dxy = links.split(" is ")
+        dx, dy = map(int, dxy.split(","))
+        zx, zy = get_xy(ziel)
+        sx, sy = get_xy(start)
+        s.add(zx == sx + dx, zy == sy + dy)
+
+    elif " is between " in z:
+        m, rest = z.split(" is between ")
+        a, b = rest.split(" and ")
+        mx, my = get_xy(m)
+        ax, ay = get_xy(a)
+        bx, by = get_xy(b)
+        s.add(2 * mx == ax + bx, 2 * my == ay + by)
+
+res = s.check()
+if res == sat:
+    model = s.model()
+    for ziel in ["SHOVEL", "X"]:
+        x, y = punkte[ziel]
+        print(f"Z3: {ziel}: {model[x]},{model[y]}")
+else:
+    print("Kein Ergebnis, Status:", res)
